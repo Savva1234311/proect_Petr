@@ -1,12 +1,10 @@
-# -*- coding: utf-8 -*-
-"""Этап 4: абляции (устойчивость решения) + профили классов."""
 import pandas as pd
 import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.metrics import adjusted_rand_score
 import os, json
 
-OUT = r'C:\Users\Volter\Desktop\проект\work'
+OUT = 'work'
 g = pd.read_pickle(os.path.join(OUT, 'clean.pkl')).set_index('Time')
 lab = pd.read_pickle(os.path.join(OUT, 'labels.pkl'))
 final = lab['cluster_smooth'].values
@@ -90,17 +88,14 @@ for name, kw in tests.items():
 
 json.dump(abl, open(os.path.join(OUT, 'ablations.json'), 'w'), indent=1)
 
-# ---------- Профили классов ----------
 prof = base_fv.copy()
 prof['cluster'] = final
 med = prof.groupby('cluster').median()
 med.to_pickle(os.path.join(OUT, 'medians.pkl'))
 
-# длительности классов в часах (валидные точки, 5 с на точку)
 hours = pd.Series(final).value_counts().sort_index() * 5 / 3600
 print('\nЧасы на класс:\n', hours.round(1))
 
-# прирост глубины на класс (м бурения внутри класса)
 gd = g['Depth'].diff().clip(lower=0).reindex(base_fv.index).fillna(0)
 gd.groupby(final).sum().to_pickle(os.path.join(OUT, 'depth_gain.pkl'))
 print('\nПрирост глубины по классам, м:\n', gd.groupby(final).sum().round(1))

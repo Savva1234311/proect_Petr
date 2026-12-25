@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Этап 5: графики - общий вид сигналов, таймлайн разметки, зумы."""
 import pandas as pd
 import numpy as np
 import matplotlib
@@ -8,7 +6,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import os
 
-OUT = r'C:\Users\Volter\Desktop\проект\work'
+OUT = 'work'
 FIG = os.path.join(OUT, 'figs'); os.makedirs(FIG, exist_ok=True)
 g = pd.read_pickle(os.path.join(OUT, 'clean.pkl')).set_index('Time')
 lab = pd.read_pickle(os.path.join(OUT, 'labels.pkl'))
@@ -18,11 +16,9 @@ t = lab['Time'].values
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 9,
                      'axes.grid': True, 'grid.alpha': 0.3, 'figure.dpi': 110})
 
-# палитра классов
 PAL = ['#2166ac', '#762a83', '#b2182b', '#1b7837', '#e08214',
        '#f4a582', '#5aae61', '#4393c3', '#c51b7d']
 
-# ---------- 1. Пять основных сигналов, до очистки (как в примере) ----------
 fig, axes = plt.subplots(5, 1, figsize=(12, 5.2), sharex=True)
 sig = [('Depth', 'Depth'), ('TravelingBlockPosition', 'TBlock'),
        ('InletFlow', 'InletFlow'), ('Turn_rotor', 'Rotor'), ('WedgePosition', 'Wedge')]
@@ -33,7 +29,6 @@ axes[0].set_title('Сырые сигналы (на сетке 5 с), белая 
 axes[-1].xaxis.set_major_formatter(mdates.DateFormatter('%d.%m'))
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'raw_signals.png')); plt.close(fig)
 
-# ---------- 2. Таймлайн разметки + глубина ----------
 fig, axes = plt.subplots(2, 1, figsize=(12, 5.5), sharex=True,
                          gridspec_kw={'height_ratios': [2.2, 1]})
 for c in range(9):
@@ -46,7 +41,6 @@ axes[1].set_ylabel('BitDepth, м')
 axes[1].xaxis.set_major_formatter(mdates.DateFormatter('%d.%m'))
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'timeline.png')); plt.close(fig)
 
-# ---------- 3. Зумы для проверки глазами ----------
 def zoom(t0, t1, name, title):
     m = (g.index >= t0) & (g.index <= t1)
     mm = (lab['Time'] >= np.datetime64(t0)) & (lab['Time'] <= np.datetime64(t1))
@@ -73,11 +67,10 @@ zoom(pd.Timestamp('2026-05-13 05:30'), pd.Timestamp('2026-05-13 08:30'),
 zoom(pd.Timestamp('2026-05-06 11:00'), pd.Timestamp('2026-05-07 11:00'),
      'zoom_start.png', '6-7 мая - работы до спуска')
 
-# ---------- 4. Тепловая карта медиан признаков ----------
 med = pd.read_pickle(os.path.join(OUT, 'medians.pkl'))
 fig, ax = plt.subplots(figsize=(9, 4.5))
 M = med.copy()
-for c in ['rop_proxy', 'tool_speed', 'block_speed']:  # по модулю для скоростей
+for c in ['rop_proxy', 'tool_speed', 'block_speed']:
     M[c] = M[c].abs()
 Mn = (M - M.min()) / (M.max() - M.min())
 im = ax.imshow(Mn.T.values, aspect='auto', cmap='viridis')
@@ -90,7 +83,6 @@ for i in range(9):
 ax.set_title('Медианы признаков по классам (по модулю для скоростей)', fontsize=11)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'heatmap.png')); plt.close(fig)
 
-# ---------- 5. Длительности классов ----------
 hours = pd.Series(final).value_counts().sort_index() * 5 / 3600
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.bar([f'{i+1}' for i in range(9)], hours.values, color=PAL)
